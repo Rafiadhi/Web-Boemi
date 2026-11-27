@@ -404,8 +404,14 @@ function importAll(obj) {
    menu dicocokkan lewat nama + rasa lalu MB & harga jual diperbarui (resep, stok, data lain tidak disentuh); menu yang belum ada dibuat. */
 function applyPatch(obj) {
   if (!obj || obj.app !== 'tatakas-patch') throw new Error('File bukan data impor TATAKAS');
-  const r = { bahanBaru: 0, menuBaru: 0, menuUbah: 0 }, lc = s => String(s || '').trim().toLowerCase();
+  const r = { bahanBaru: 0, menuBaru: 0, menuUbah: 0, pengaturan: 0 }, lc = s => String(s || '').trim().toLowerCase();
   batch(() => {
+    const pg = obj.pengaturan;
+    if (pg && typeof pg === 'object') {
+      const patch = {};
+      for (const k of ['bank', 'noRek', 'an', 'ig', 'hp', 'email', 'alamat']) if (pg[k] != null && String(pg[k]).trim()) patch[k] = String(pg[k]).trim();
+      if (Object.keys(patch).length) { setS(patch); r.pengaturan = Object.keys(patch).length; }
+    }
     for (const x of obj.bahan || []) {
       const nama = String(x.nama || '').trim(); if (!nama) continue;
       if (all('bahan').some(b => lc(b.nama) === lc(nama))) continue;
@@ -617,6 +623,12 @@ function go(p) {
 A.back = () => { if (PV) { if (mem.length > 1) { mem.pop(); if (ui.sheet) closeSheet(); render(); } else go('/'); return; } if (ui.navCount > 0) history.back(); else go('/'); };
 if (!PV) window.addEventListener('hashchange', () => { ui.navCount++; if (ui.sheet) closeSheet(); render(); });
 
+/* animasi masuk: pg-in = pindah halaman, tab-in = ganti tab / filter (render ulang karena sinkron tidak dianimasikan) */
+function animView(cls) {
+  const v = $('#view'); if (!v) return;
+  v.classList.remove('pg-in', 'tab-in'); if (!cls) return;
+  void v.offsetWidth; v.classList.add(cls);
+}
 function render() {
   if (!WS) return;
   const { path, q } = cur();
@@ -627,7 +639,9 @@ function render() {
     let o; try { o = r.fn({ m, q, fresh }); } catch (e) { console.error(e); o = `<div class="bd"><div class="empty"><h3>Terjadi kesalahan</h3><p>${esc(e.message)}</p><button class="btn primary" data-go="/">Ke Beranda</button></div></div>`; }
     if (typeof o === 'string') o = { html: o };
     ui.form = !!o.form; ui.live = !!o.live;
+    const tabSw = !fresh && ui.tabAnim; ui.tabAnim = false;
     $('#view').innerHTML = o.html;
+    animView(fresh ? 'pg-in' : tabSw ? 'tab-in' : '');
     window.scrollTo(0, fresh ? 0 : y);
     if (o.mount) o.mount();
     updateChrome(); return;
@@ -719,7 +733,12 @@ document.addEventListener('click', e => {
   if (tp) { showTip(tp); clearTimeout(tipT); tipT = setTimeout(hideTip, 2500); } else hideTip();
   const el = e.target.closest('[data-act],[data-go]'); if (!el || el.disabled) return;
   if (el.dataset.go) { e.preventDefault(); go(el.dataset.go); return; }
-  const fn = A[el.dataset.act]; if (fn) { if (el.tagName === 'A') e.preventDefault(); fn(el, e); }
+  const fn = A[el.dataset.act];
+  if (fn) {
+    if (el.tagName === 'A') e.preventDefault();
+    if (el.classList.contains('pill') && el.parentElement.parentElement && el.parentElement.parentElement.classList.contains('bd')) { ui.tabAnim = true; setTimeout(() => { ui.tabAnim = false; }, 0); }
+    fn(el, e);
+  }
 });
 document.addEventListener('submit', e => {
   const f = e.target.closest('form[data-f]'); if (!f) return;
@@ -1496,7 +1515,7 @@ function invoiceHtml(s) {
       <table class="iv-sum"><tbody>${sum.map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join('')}</tbody></table>
       ${(b.noRek || b.an) ? `<div class="iv-pay"><small>nomor rekening</small><div class="rek">${esc(b.noRek)}</div><b>${esc(((b.bank || '') + ' ' + (b.an || '')).trim().toLowerCase())}</b></div>` : ''}
       ${(s.catatan || b.catatanInv) ? `<div class="iv-note"><small>CATATAN</small><p>${esc(s.catatan || b.catatanInv).replace(/\n/g, '<br>')}</p></div>` : ''}
-      <div class="iv-thanks">${esc(b.terima || '').split('\n').map(x => `<div>${x}</div>`).join('')}</div>
+      <div class="iv-thanks">${esc(b.terima || DEFAULTS.terima).split('\n').map(x => `<div>${x}</div>`).join('')}</div>
       <div class="iv-contact"><b>${esc(b.kontak || 'CONTACT ME :')}</b>${contact.map(x => `<div>${esc(x)}</div>`).join('')}</div>
     </div></div></div>`;
 }
@@ -1506,7 +1525,8 @@ function docPage(kind, s) {
   const c = hitung(s), mbp = `<div class="mbp-card" id="mbp-card"><div class="card-title">Untuk kamu saja <small>tidak ikut tercetak / terkirim</small></div>
     ${(s.items || []).filter(i => i.p || n0(i.hpp)).map(i => `<div class="li"><div><b>${esc(i.nama)}${i.rasa ? ' · ' + esc(i.rasa) : ''}</b><small>${fq(i.qty)} × · MB ${rp(i.hpp)} · P ${rp(n0(i.harga) - n0(i.hpp))} / unit</small></div></div>`).join('')}
     <div class="sumrows"><div><span>Modal balik (MB)</span><b id="mbp-mb">${rp(c.hpp)}</b></div><div><span>Profit (P)</span><b id="mbp-p" class="${c.laba < 0 ? 'neg' : 'pos'}">${rp(c.laba)}</b></div></div></div>`;
-  return page(kind === 'nota' ? 'Nota' : 'Invoice', `<div class="doc">${html}</div>${mbp}<div class="doc-acts"><button type="button" class="btn primary" data-act="print" data-k="${kind}">${ic('printer')} Cetak / PDF</button><button type="button" class="btn ghost" data-act="wa" data-id="${s.id}">${ic('chat')} WhatsApp</button><button type="button" class="btn ghost" data-act="share" data-id="${s.id}">${ic('share')} Bagikan</button>${other}<a class="btn ghost" href="#/jual/${s.id}/edit">${ic('pencil')} Edit data</a>${kind === 'invoice' ? `<button type="button" class="btn danger-o" data-act="sale-del" data-id="${s.id}" data-back="/invoice">${ic('trash')} Hapus invoice</button>` : ''}</div>`, { back: true, sub: esc(s.no), cls: 'docpg' });
+  const bs = S(), miss = kind === 'invoice' && !(bs.noRek || bs.an) ? `<div class="mbp-card warn"><div class="card-title">Rekening belum diisi <small>tidak ikut tercetak</small></div><p>Bagian <b>nomor rekening</b> dan <b>Instagram</b> di bawah invoice baru muncul kalau datanya diisi. Isi di <b>Pengaturan → Pembayaran</b> &amp; <b>Instagram</b>, atau impor file data pribadi.</p><a class="btn primary" href="#/pengaturan">${ic('sliders')} Buka Pengaturan</a></div>` : '';
+  return page(kind === 'nota' ? 'Nota' : 'Invoice', `<div class="doc">${html}</div>${miss}${mbp}<div class="doc-acts"><button type="button" class="btn primary" data-act="print" data-k="${kind}">${ic('printer')} Cetak / PDF</button><button type="button" class="btn ghost" data-act="wa" data-id="${s.id}">${ic('chat')} WhatsApp</button><button type="button" class="btn ghost" data-act="share" data-id="${s.id}">${ic('share')} Bagikan</button>${other}<a class="btn ghost" href="#/jual/${s.id}/edit">${ic('pencil')} Edit data</a>${kind === 'invoice' ? `<button type="button" class="btn danger-o" data-act="sale-del" data-id="${s.id}" data-back="/invoice">${ic('trash')} Hapus invoice</button>` : ''}</div>`, { back: true, sub: esc(s.no), cls: 'docpg' });
 }
 route(/^\/nota\/([\w-]+)$/, 'pelanggan', ({ m }) => { const s = get('penjualan', m[1]); return s ? docPage('nota', s) : page('Nota', empty('receipt', 'Nota tidak ditemukan'), { back: true }); });
 route(/^\/invoice\/([\w-]+)$/, 'invoice', ({ m }) => { const s = get('penjualan', m[1]); return s ? docPage('invoice', s) : page('Invoice', empty('file', 'Invoice tidak ditemukan'), { back: true }); });
@@ -1740,8 +1760,8 @@ I.patch = el => {
     try {
       const obj = JSON.parse(rd.result); if (!obj || obj.app !== 'tatakas-patch') throw new Error('File bukan data impor TATAKAS');
       const nb = (obj.bahan || []).length, np = (obj.produk || []).length;
-      if (!(await confirmBox('Impor data (gabung)?', `File berisi <b>${nb} bahan</b> dan <b>${np} menu</b>. Bahan yang namanya sudah ada dilewati. Menu yang namanya + rasanya sudah ada hanya diperbarui MB &amp; harga jualnya (resep dan stok tidak berubah); yang belum ada dibuat baru. Data lain tidak disentuh.`, 'Impor'))) return;
-      const r = applyPatch(obj); toast(`Impor selesai: ${r.bahanBaru} bahan baru, ${r.menuBaru} menu baru, ${r.menuUbah} menu diperbarui`, '', 6000); render();
+      if (!(await confirmBox('Impor data (gabung)?', `File berisi <b>${nb} bahan</b> dan <b>${np} menu</b>${obj.pengaturan ? ' serta data rekening / kontak untuk invoice' : ''}. Bahan yang namanya sudah ada dilewati. Menu yang namanya + rasanya sudah ada hanya diperbarui MB &amp; harga jualnya (resep dan stok tidak berubah); yang belum ada dibuat baru. Data lain tidak disentuh.`, 'Impor'))) return;
+      const r = applyPatch(obj); toast(`Impor selesai: ${r.bahanBaru} bahan baru, ${r.menuBaru} menu baru, ${r.menuUbah} menu diperbarui${r.pengaturan ? ', rekening & kontak invoice terisi' : ''}`, '', 6000); render();
     } catch (e) { toast(e.message || 'File impor tidak valid', 'bad'); }
   };
   rd.readAsText(file); el.value = '';

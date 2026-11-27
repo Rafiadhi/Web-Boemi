@@ -549,3 +549,51 @@ a.mini-sum.link .ic { width: 18px; height: 18px; }
 .rtab tbody th, .rtab tfoot th { white-space: normal; min-width: 92px; line-height: 1.25; }
 .mini-sum small { font-weight: 600; opacity: .8; }
 .mini-sum b { white-space: nowrap; }
+
+/* ===== animasi: pindah halaman, ganti tab, hover ===== */
+@keyframes pgUp { from { opacity: 0; transform: translateY(14px); } }
+@keyframes pgFade { from { opacity: 0; } }
+@keyframes tabIn { from { opacity: 0; transform: translateX(16px); } }
+@keyframes pillPop { 0% { transform: scale(.88); } 55% { transform: scale(1.07); } 100% { transform: scale(1); } }
+@keyframes navPop { 0% { transform: translateY(3px) scale(.8); } 55% { transform: translateY(-3px) scale(1.18); } 100% { transform: none; } }
+
+#view.pg-in > .hd { animation: pgFade .28s ease backwards; }
+#view.pg-in > .bd { animation: pgFade .3s ease backwards; }
+#view.pg-in > .bd > * { --i: 8; animation: pgUp .45s cubic-bezier(.22, .8, .3, 1) backwards; animation-delay: calc(var(--i) * 40ms + 30ms); }
+#view.tab-in > .bd > *:not(.pills) { --i: 8; animation: tabIn .34s cubic-bezier(.22, .8, .3, 1) backwards; animation-delay: calc(var(--i) * 30ms); }
+#view.tab-in .pill.on { animation: pillPop .34s cubic-bezier(.3, 1.5, .5, 1); }
+#view.pg-in > .bd > *:nth-child(1), #view.tab-in > .bd > *:nth-child(1) { --i: 0; }
+#view.pg-in > .bd > *:nth-child(2), #view.tab-in > .bd > *:nth-child(2) { --i: 1; }
+#view.pg-in > .bd > *:nth-child(3), #view.tab-in > .bd > *:nth-child(3) { --i: 2; }
+#view.pg-in > .bd > *:nth-child(4), #view.tab-in > .bd > *:nth-child(4) { --i: 3; }
+#view.pg-in > .bd > *:nth-child(5), #view.tab-in > .bd > *:nth-child(5) { --i: 4; }
+#view.pg-in > .bd > *:nth-child(6), #view.tab-in > .bd > *:nth-child(6) { --i: 5; }
+#view.pg-in > .bd > *:nth-child(7), #view.tab-in > .bd > *:nth-child(7) { --i: 6; }
+
+/* ikon menu bawah / samping "memantul" saat tab aktif berpindah */
+.dock a.on .ic, .side nav a.on .ic { animation: navPop .45s cubic-bezier(.3, 1.5, .5, 1); }
+
+.pill, .row, .tile, .mt, .act, .icon-btn, .mini-sum, .banner, .dock a, .dock-add, .side nav a, .side-out { transition: transform .2s cubic-bezier(.22, .8, .3, 1), box-shadow .2s ease, background-color .2s ease, color .2s ease, opacity .2s ease; }
+.btn { transition: transform .18s cubic-bezier(.22, .8, .3, 1), box-shadow .2s ease, background-color .2s ease, filter .2s ease; }
+.fld input, .fld select, .fld textarea, .search { transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease; }
+
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(6, 63, 39, .18); filter: brightness(1.04); }
+  .pill:hover:not(.on) { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(6, 63, 39, .12); }
+  a.row:hover, button.row:hover, .row[data-go]:hover, .row[data-act]:hover, a.mini-sum:hover, a.banner:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(6, 63, 39, .12); }
+  .tile:hover, .mt:hover, .act:hover { transform: translateY(-3px); box-shadow: 0 10px 22px rgba(6, 63, 39, .16); }
+  .icon-btn:hover { transform: scale(1.09); }
+  .dock a:not(.on):hover { background: rgba(242, 226, 191, .08); color: var(--cream); }
+  .dock-add:hover { transform: rotate(90deg) scale(1.07); }
+  .side nav a:hover:not(.on) { transform: translateX(4px); }
+  .side-out:hover { transform: translateX(4px); }
+  .fld input:hover, .fld select:hover, .fld textarea:hover { border-color: rgba(6, 63, 39, .35); }
+}
+/* umpan balik saat ditekan (HP & laptop) */
+.btn:active:not(:disabled) { transform: scale(.97); box-shadow: none; }
+.pill:active, .row:active, .tile:active, .mt:active, .act:active, .mini-sum:active, .dock a:active { transform: scale(.97); }
+
+@media print { *, *::before, *::after { animation: none !important; transition: none !important; } }
+.mbp-card.warn { background: var(--warn-bg); border-color: rgba(179, 120, 20, .35); }
+.mbp-card.warn p { font-size: 13px; line-height: 1.5; margin: 0 0 10px; color: var(--deep); }
+.mbp-card.warn .btn { width: 100%; }

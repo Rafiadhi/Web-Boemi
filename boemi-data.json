@@ -1,0 +1,94 @@
+{
+  "app": "tatakas-patch",
+  "v": 1,
+  "bahan": [
+    {
+      "nama": "Sunquick",
+      "satuan": "gram"
+    },
+    {
+      "nama": "Botol",
+      "satuan": "pcs"
+    },
+    {
+      "nama": "Sticker",
+      "satuan": "pcs"
+    },
+    {
+      "nama": "Vanila Sirup",
+      "satuan": "gram"
+    },
+    {
+      "nama": "Pisang Sirup",
+      "satuan": "gram"
+    },
+    {
+      "nama": "Beans",
+      "satuan": "gram"
+    }
+  ],
+  "produk": [
+    {
+      "nama": "Kopi Susu",
+      "rasa": "Original",
+      "mb": 8000,
+      "p": 7000
+    },
+    {
+      "nama": "Kopi Susu",
+      "rasa": "Strawberry",
+      "mb": 10000,
+      "p": 8000
+    },
+    {
+      "nama": "Kopi Susu",
+      "rasa": "Vanilla",
+      "mb": 9000,
+      "p": 9000
+    },
+    {
+      "nama": "Coconut",
+      "rasa": "Latte",
+      "mb": 9000,
+      "p": 9000
+    },
+    {
+      "nama": "Americano",
+      "rasa": "Original",
+      "mb": 4000,
+      "p": 9000
+    },
+    {
+      "nama": "Coconut",
+      "rasa": "Black",
+      "mb": 7000,
+      "p": 11000
+    },
+    {
+      "nama": "Mocktail",
+      "rasa": "Lemon",
+      "mb": 9000,
+      "p": 9000
+    },
+    {
+      "nama": "Kopi Susu",
+      "rasa": "L",
+      "mb": 28000,
+      "p": 42000,
+      "satuan": "botol"
+    },
+    {
+      "nama": "Pouch",
+      "rasa": "",
+      "mb": 1500,
+      "p": 0,
+      "satuan": "pcs"
+    }
+  ],
+  "pengaturan": {
+    "bank": "BCA",
+    "noRek": "1482884142",
+    "an": "aureen athaillah putri s",
+    "ig": "kedaikopiboemi"
+  }
+}
